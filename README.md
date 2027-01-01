@@ -1,73 +1,73 @@
 <div align="center">
 
-# 出口一览 · OutletMeter
+# ViaGlance
 
-**同一个浏览器，为什么有的网站直连，有的网站走代理？**
+**See which websites and Mac apps connect directly and which use a proxy.**
 
-在 Mac 上按网站和应用查看连接线路。打开网页前，也能单独测一遍。
+[**Download for macOS ↓**](https://github.com/wvlgh0220/ViaGlance/releases/download/v1.4.0/ViaGlance-1.4-macOS-universal.zip) · [Release notes & checksum](https://github.com/wvlgh0220/ViaGlance/releases/latest) · [Quick start](docs/QuickStart.txt)
 
-[**下载 Mac 版 1.3 ↓**](https://github.com/wvlgh0220/OutletMeter/releases/download/v1.3.0/OutletMeter-1.3-macOS-universal.zip)　·　[更新记录和校验值](https://github.com/wvlgh0220/OutletMeter/releases/tag/v1.3.0)　·　[使用说明](docs/使用说明.txt)　·　[English](docs/EN.md)
-
-macOS 13 或更高版本　·　Apple 芯片与 Intel 通用　·　中文界面
+macOS 13+ · Apple silicon and Intel · English and Simplified Chinese
 
 </div>
 
-![实时访问界面，按服务区分实际线路和推断出口，使用模拟数据并遮挡地址](docs/images/live.png)
+![ViaGlance Live view with pinned sites, per-app routes, masked example addresses and a throughput chart](docs/images/live.png)
 
-> 截图来自应用实际界面，使用模拟数据。下载包采用本地签名，尚未经过 Apple 公证。受设备安全策略限制时，请遵守系统提示，也可以从源码构建。
+*Screenshots use simulated connections. The download is ad hoc signed and has not been notarized by Apple. macOS or your organization may block it. You can also [build from source](#build-from-source).*
 
-## 你可以这样用
+## One browser, two routes
 
-**只想确认一个网站**
-进入「线路自检」，直接点那一行的「检测」。无需先打开浏览器或登录。每个网站都有自己的检测时间，单项复测会保留其他行的结果。
+An IP lookup page tells you which address that page saw. A different tab in the same browser may take a different route. ViaGlance uses local Clash Verge Rev records to show the route for each connection it observes.
 
-**想知道刚打开的网页走哪条线路**
-保持工具打开，刷新目标网页。在「实时访问」里搜网站或应用名，展开一行即可查看相关域名、线路和流量。给常看的服务点星标，就能让它排在前面。
+- **Inspect a site.** Open **Live**, reload the site and search for its name, domain or app. Expand the row to see related hosts, the observed route, traffic and time. Click the star to keep the service at the top.
+- **Check before you sign in.** In **Route Check**, click **Check** beside a service, or use **Select Pins** and **Check Selected**. Each row keeps its own result and time.
+- **Compare public addresses.** In **Settings → Verify IP**, save the global IP you expect. Choose **Refresh All** after changing networks. A match requires both global check services to report the full expected address.
 
-**换了网络，想确认出口有没有变**
-在「设置 → 出口核对」填入自己信任的公网地址。点「刷新全部」，当两个海外检测站都返回与对照值相同的完整地址时，才显示「地址匹配」。
+![Route Check with individual and batch checks, illustrated with simulated data](docs/images/check.png)
 
-![线路自检界面，演示单项复测和多选检测](docs/images/check.png)
+## Get started
 
-## 哪些结果可以直接确认？
+1. Download the universal ZIP, extract it and open **ViaGlance.app**. Close the window to quit.
+2. The app follows your Mac’s preferred language on first launch. Choose **Settings → Language** to switch immediately. Your choice stays on this Mac.
+3. With compatible **Clash Verge Rev** running, visit a site and look for its activity in **Live**. In **Basic mode**, use **Refresh All** for public IPs and response times. You can also watch total interface throughput.
 
-| 界面中的信息 | 怎么理解 |
+| What you see | How to read it |
 | --- | --- |
-| 实际线路 | 来自本机 Clash Verge Rev 的连接记录。同一浏览器里，不同域名可以分走不同线路。 |
-| 出口 IP | 检测站能看到访问它的公网地址。其他网站行里的 IP 按同线路检测结果推断，无法直接读取目标网站的服务器日志。 |
-| 自检 | 对所选内置域名建立加密连接并核对线路，不读取网页、不携带浏览器登录信息。登录、上传、其他子域和不同应用可能另走线路。 |
-| 上传、下载和响应时间 | 曲线是最近一分钟的合计传输速度。响应时间包含建立连接与检测站返回数据的耗时。 |
+| Relay | The selected hop. Its city can differ from the public exit location. Existing connections can keep using an earlier hop. |
+| Route | The path reported for an observed connection. Per-site views and preflight checks need access to a compatible local Clash Verge Rev service. |
+| Estimated exit IP | An inference from matching public checks on that route. A site’s own server logs are unavailable to ViaGlance. Missing or conflicting evidence leaves the estimate unverified. |
+| Route Check | An encrypted connection to a representative service domain, without browser cookies or a sign-in. An app, login, upload or another subdomain may use a different path. |
+| Chart and timing | Total throughput over 60 seconds and the fastest valid HTTPS response in each check group, including connection setup. |
 
-没有兼容的 Clash Verge Rev 时，可以在基础模式下手动查询系统网络的公网出口、响应时间和网速。逐网站分流及主动自检需要可读取的本机连接记录。界面中的专用固定出口选项只适合相应配置，普通用户保持关闭即可。
+ViaGlance is a read-only companion. It does not configure a proxy, change subscriptions, switch nodes or block traffic. Short-lived connections, cached responses and traffic outside Clash may be missing.
 
-## 隐私与网络请求
+## Privacy
 
-- 连接记录暂存在内存，默认保留三分钟。关注名单、显示偏好和对照地址的比对指纹保存在本机。
-- 右上角的眼睛默认只遮挡 IPv4 中间两段。公开截图前可切到全遮挡，另请检查应用名和访问域名。
-- 公网查询使用 myip.ipip.net、ip.3322.net、api.ipify.org 和 www.cloudflare.com。可在隐私设置里关闭额外的 ipwho.is 城市查询。归属地只作参考。
-- 检测站及被选中的目标会看到各自连接的源地址。工具不会把浏览记录或订阅文件发给检测站，也不会改动 Clash 的订阅、规则或节点。
+- Recent connections stay in memory for three minutes by default. Quitting clears them. Preferences, pins and a digest of the expected IP stay on this Mac.
+- The eye button or **⌘⇧H** masks the middle two IPv4 sections by default. **Settings → Privacy** offers full masking. Review visible apps and domains before sharing a screenshot.
+- Public checks contact myip.ipip.net, ip.3322.net, api.ipify.org and www.cloudflare.com. You can disable the extra ipwho.is city lookup. IP locations are approximate.
+- Each contacted service sees the source address of its own connection. ViaGlance does not send your activity list, expected IP or subscription to check services. Wi-Fi name access is optional.
 
 <details>
-<summary>展开查看隐私选项</summary>
+<summary>View language and privacy controls</summary>
 
-![隐私设置示例](docs/images/privacy.png)
+![Language menu, masking options and network privacy controls](docs/images/privacy.png)
 
 </details>
 
-## 从源码运行
+## Build from source
 
-在安装了 Xcode 的 Mac 上，从仓库根目录运行以下命令。
+Run these commands at the repository root on a Mac with Xcode installed.
 
 ```sh
 ./test.sh
 ./build.sh
-open build/出口一览.app
+open build/ViaGlance.app
 ```
 
-使用 SwiftUI、AppKit 和系统 libcurl。本地构建脚本会生成通用应用并执行本地签名。离线测试使用模拟连接。发布包在 Apple 芯片 Mac 上验证过，尚未在 Intel 真机上实测。
+The build uses SwiftUI, AppKit and the system libcurl. The test suite runs offline with simulated data. The universal binary has been tested on Apple silicon. Intel hardware testing is still pending.
 
-## 反馈
+## Feedback
 
-遇到问题可以[提交 Issue](https://github.com/wvlgh0220/OutletMeter/issues/new/choose)。写下系统版本、工具版本、复现步骤以及预期结果即可。请勿上传真实 IP、账号、订阅链接或完整网络日志。
+[Open an issue](https://github.com/wvlgh0220/ViaGlance/issues/new/choose) with your macOS version, the app version and steps to reproduce the problem. Keep IPs, account information, subscriptions and raw connection logs private.
 
-如果它帮你看清了一条线路，欢迎点 **Star** 收藏。只想接收新版本通知，可以在 **Watch → Custom → Releases** 中订阅发布动态。
+If ViaGlance helps you understand your network, a **Star** helps others find it. To hear about new versions, choose **Watch → Custom → Releases**.

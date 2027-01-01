@@ -1,0 +1,28 @@
+ViaGlance 1.4 for Mac
+https://github.com/wvlgh0220/ViaGlance
+
+Getting started
+Extract the ZIP and open ViaGlance.app on macOS 13 or later. This universal build includes Apple silicon and Intel. It is locally signed and has not been notarized by Apple. Follow the security policy on your device. The repository also includes instructions for building from source.
+
+Language
+Open Settings and choose System, English or Simplified Chinese at the top. The interface updates immediately. System follows the first preferred language on this Mac, with English as the fallback. Native permission dialogs use macOS language settings.
+
+Your first check
+1. With a compatible local Clash Verge Rev service, open Live and reload a site in your browser. Expand a row to see observed hosts, route, bytes and activity time. The counters may include earlier traffic on existing connections.
+2. Choose Route Check to try a built-in service before visiting it. Click Check or Retest on a single row. For a group, tick the sites and choose Check Selected. Each row shows its own time. Changed routes can invalidate earlier readings.
+3. In Settings → Pinned sites, add favorite services and reorder them with the arrows. You can also star a row in Live. Custom domains are for observation only. Pinning a domain does not contact it.
+4. In Basic mode, click Refresh All to check public IPs and response times using the system network. The chart uses interface traffic. Per-site routes and Route Check require the local Clash Verge Rev connection service and its current-user Unix socket.
+
+Reading results
+The relay is an intermediate hop. A site’s estimated exit IP is inferred from public checks on a matching route. Two tabs can take different routes, and active connections may still use a previous relay. ViaGlance cannot identify a specific browser tab or read a destination’s server logs. It may miss very short connections, cached pages, IPv6 traffic or connections outside Clash.
+
+To compare your global exit with a known IP, save that full address in Settings → Verify IP. Only its digest is retained. Both global check services must agree with the reference for a match. If they cannot confirm it, Route Check skips the selected global targets. The fixed 209 option only applies to a special custom profile. Leave it off unless you use that profile. These checks cannot enforce how other apps connect.
+
+The graph shows aggregate traffic over 60 seconds. Blue is download and green is upload. A low reading is normal when idle. China and Global show the fastest successful HTTPS check in each group, including connection setup. Locations are approximate. Use Command-R to refresh. The default interval with Clash is one minute. Automatic IP checks do not run service tests.
+
+Privacy
+The eye button or Command-Shift-H conceals the middle two IPv4 sections, network name, location and relay. Choose full masking in Settings → Privacy before sharing a screenshot. IPv6 is always fully masked when hiding addresses. Apps and domains remain visible. Wi-Fi name access is optional and may require location permission. ViaGlance does not request coordinates.
+
+Checks contact myip.ipip.net, ip.3322.net, api.ipify.org and www.cloudflare.com. You can disable the extra ipwho.is location check. Route Check opens an encrypted connection to each selected built-in domain without logging in or reading web pages. Each destination sees its own connection’s source IP. The app does not upload your activity list or modify Clash.
+
+Closing the window quits the app and clears recent activity. Display preferences and pins stay on this Mac.

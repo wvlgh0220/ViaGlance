@@ -151,6 +151,14 @@ final class Sampler {
     }
 }
 final class Meter: ObservableObject {
+    @Published var language: AppLanguage {
+        didSet {
+            guard language != oldValue else { return }
+            AppLanguage.current = language
+            storage.set(language.rawValue, forKey: AppLanguage.key)
+            NotificationCenter.default.post(name: AppLanguage.changed, object: nil)
+        }
+    }
     @Published var snapshot = Snapshot()
     @Published var hidden = UserDefaults.standard.bool(forKey: "conceal")
     @Published var reference = UserDefaults.standard.string(forKey: "exitDigest") ?? ""
@@ -167,11 +175,24 @@ final class Meter: ObservableObject {
     var testing: Bool { !checkingIDs.isEmpty }
     @Published var selected = Set(Target.list.prefix(5).map(\.id))
     @Published var testMessage = ""
+    var displayMessage: String {
+        if testing, checkingIDs.count == 1,
+            let site = Target.supported.first(where: { checkingIDs.contains($0.id) })
+        {
+            return lang("正在检测 ", "Checking ") + tr(site.title) + "…"
+        }
+        if testMessage.hasPrefix("已选择 ") {
+            return lang(testMessage, "Selected pins: " + String(selected.count))
+        }
+        return tr(testMessage)
+    }
     @Published var report: Report?
     @Published var partial = false
     private let storage: UserDefaults
     init(start: Bool = true, defaults: UserDefaults = .standard) {
         storage = defaults
+        language = AppLanguage.saved(in: defaults)
+        AppLanguage.current = AppLanguage.saved(in: defaults)
         partial = (defaults.object(forKey: "middleMask") as? Bool) ?? true
         hidden = defaults.bool(forKey: "conceal")
         watch = WatchList(defaults.stringArray(forKey: "watchedServices") ?? [])
@@ -252,7 +273,7 @@ extension Meter {
         checkingIDs = Set(tasks.map(\.id))
         focusID = jump ? single?.id : nil
         if jump { page = 1 }
-        testMessage = single.map { "正在检测 " + $0.title + "…" } ?? "核对公网出口和所选网站…"
+        testMessage = "核对公网出口和所选网站…"
         DispatchQueue.global(qos: .userInitiated).async {
             let value = selfCheck(targets: tasks, expected: initial, reference: ref)
             DispatchQueue.main.async {

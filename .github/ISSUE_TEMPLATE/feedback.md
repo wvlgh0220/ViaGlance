@@ -1,19 +1,19 @@
 ---
-name: 使用反馈 / Feedback
-about: 报告问题或提出改进建议
+name: Feedback or bug report
+about: Report a problem or suggest an improvement to ViaGlance
 title: ""
 ---
 
-请不要提交真实 IP、账号、订阅地址、设备标识或完整连接记录。截图前请遮挡隐私信息。
+Please remove real IPs, Wi-Fi names, account details, device identifiers, subscription URLs and raw connection logs. Review screenshots for visible domains and apps.
 
-### 我想完成什么
+### What were you trying to do?
 
-### 操作步骤
+### How can we reproduce it?
 
-### 实际结果和预期结果
+### What happened, and what did you expect?
 
-### 使用环境
+### Environment
 
-- macOS 和芯片类型
-- 出口一览版本
-- 基础模式或 Clash Verge Rev 模式
+- macOS version and chip
+- ViaGlance version and interface language
+- Basic mode or Clash Verge Rev version

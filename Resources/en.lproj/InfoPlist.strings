@@ -1,0 +1,2 @@
+"NSLocationUsageDescription" = "ViaGlance uses this permission to display the current Wi-Fi name on this Mac. It does not request device coordinates.";
+"NSLocationWhenInUseUsageDescription" = "ViaGlance uses this permission to display the current Wi-Fi name on this Mac. It does not request device coordinates.";

@@ -1,0 +1,2 @@
+"NSLocationUsageDescription" = "用于读取当前 Wi-Fi 名称。不会请求设备坐标或上传无线网络名称。";
+"NSLocationWhenInUseUsageDescription" = "仅用于在本机显示 Wi-Fi 名称，不请求设备坐标。";

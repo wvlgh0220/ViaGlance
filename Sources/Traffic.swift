@@ -97,7 +97,10 @@ struct Visit: Identifiable {
     var host: String { id.host }
     func matches(_ query: String) -> Bool {
         query.isEmpty
-            || [app, host, name, route.rawValue].contains { $0.localizedCaseInsensitiveContains(query) }
+            || [
+                app, host, name, route.rawValue, englishName(name), englishName(app),
+                englishName(route.rawValue),
+            ].contains { $0.localizedCaseInsensitiveContains(query) }
     }
 }
 struct Sample: Equatable {
@@ -228,6 +231,7 @@ struct Favorite: Identifiable, Hashable {
     }
     func matches(_ q: String) -> Bool {
         q.isEmpty || display.localizedCaseInsensitiveContains(q)
+            || englishName(display).localizedCaseInsensitiveContains(q)
             || domains.contains { $0.localizedCaseInsensitiveContains(q) }
     }
 }

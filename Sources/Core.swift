@@ -79,7 +79,8 @@ struct RawConnection {
     var basis: String { chains.first ?? "" }
     var route: Route { classify(chains) }
     var isProbe: Bool {
-        app.lowercased().contains("outletmeter") || path.contains("出口一览.app/") || app.contains("出口一览")
+        app.lowercased().contains("viaglance") || path.contains("ViaGlance.app/")
+            || app.lowercased().contains("outletmeter")
     }
 }
 struct Link: Equatable {
@@ -87,7 +88,7 @@ struct Link: Equatable {
     var id: String { "\(device)~\(address)~\(ssid)" }
     static func current() -> Link {
         var chosen = ""
-        if let store = SCDynamicStoreCreate(nil, "OutletMeter" as CFString, nil, nil),
+        if let store = SCDynamicStoreCreate(nil, "ViaGlance" as CFString, nil, nil),
             let state = SCDynamicStoreCopyValue(store, "State:/Network/Global/IPv4" as CFString) as? Dict
         {
             chosen = state["PrimaryInterface"] as? String ?? ""
@@ -228,7 +229,8 @@ let sites = [
 ]
 func probe(_ index: Int, _ cfg: Setup) -> Reading {
     let host = checkerHosts[index]
-    let url = sites[index]
+    let english = AppLanguage.saved(in: .standard).isEnglish()
+    let url = english ? sites[index].replacingOccurrences(of: "lang=zh-CN", with: "lang=en") : sites[index]
     let start = ProcessInfo.processInfo.systemUptime
     let check = RequestCheck(host, cfg)
     var text = ""

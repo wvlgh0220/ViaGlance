@@ -5,6 +5,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var window: NSWindow!
     var meter: Meter!
     func applicationDidFinishLaunching(_ notification: Notification) {
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(installMenus), name: AppLanguage.changed, object: nil)
         installMenus()
         meter = Meter()
         let root = Dashboard(m: meter).ignoresSafeArea()
@@ -16,7 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             contentRect: rect,
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered, defer: false)
-        window.title = "出口一览"
+        window.title = "ViaGlance"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.isMovableByWindowBackground = true
@@ -30,28 +32,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
-    func installMenus() {
+    @objc func installMenus() {
         let root = NSMenu()
-        let main = root.addItem(withTitle: "出口一览", action: nil, keyEquivalent: "")
-        let a = NSMenu(title: "出口一览")
+        let main = root.addItem(withTitle: "ViaGlance", action: nil, keyEquivalent: "")
+        let a = NSMenu(title: "ViaGlance")
         a.addItem(
-            withTitle: "关于出口一览", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
-            keyEquivalent: "")
+            withTitle: lang("关于 ViaGlance", "About ViaGlance"),
+            action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         a.addItem(.separator())
-        a.addItem(withTitle: "隐藏出口一览", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        a.addItem(withTitle: "退出出口一览", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        a.addItem(
+            withTitle: lang("隐藏 ViaGlance", "Hide ViaGlance"), action: #selector(NSApplication.hide(_:)),
+            keyEquivalent: "h")
+        a.addItem(
+            withTitle: lang("退出 ViaGlance", "Quit ViaGlance"), action: #selector(NSApplication.terminate(_:)),
+            keyEquivalent: "q")
         main.submenu = a
-        let edit = root.addItem(withTitle: "编辑", action: nil, keyEquivalent: "")
-        let e = NSMenu(title: "编辑")
+        let edit = root.addItem(withTitle: lang("编辑", "Edit"), action: nil, keyEquivalent: "")
+        let e = NSMenu(title: lang("编辑", "Edit"))
         for (name, sel, key) in [
-            ("剪切", "cut:", "x"), ("复制", "copy:", "c"), ("粘贴", "paste:", "v"), ("全选", "selectAll:", "a"),
+            (lang("剪切", "Cut"), "cut:", "x"), (lang("复制", "Copy"), "copy:", "c"),
+            (lang("粘贴", "Paste"), "paste:", "v"), (lang("全选", "Select All"), "selectAll:", "a"),
         ] { e.addItem(withTitle: name, action: Selector(sel), keyEquivalent: key) }
         edit.submenu = e
-        let view = root.addItem(withTitle: "窗口", action: nil, keyEquivalent: "")
-        let v = NSMenu(title: "窗口")
-        v.addItem(withTitle: "最小化", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        v.addItem(withTitle: "缩放", action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
-        v.addItem(withTitle: "关闭", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        let view = root.addItem(withTitle: lang("窗口", "Window"), action: nil, keyEquivalent: "")
+        let v = NSMenu(title: lang("窗口", "Window"))
+        v.addItem(
+            withTitle: lang("最小化", "Minimize"), action: #selector(NSWindow.performMiniaturize(_:)),
+            keyEquivalent: "m")
+        v.addItem(
+            withTitle: lang("缩放", "Zoom"), action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
+        v.addItem(
+            withTitle: lang("关闭", "Close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         view.submenu = v
         NSApp.mainMenu = root
     }

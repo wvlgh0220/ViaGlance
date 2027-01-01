@@ -27,7 +27,7 @@ struct Badge: View {
     var body: some View {
         HStack(spacing: 5) {
             Circle().fill(color).frame(width: 6, height: 6)
-            Text(title).font(face(12, .semibold)).lineLimit(1)
+            Text(title).font(face(12, .semibold)).lineLimit(1).minimumScaleFactor(0.8)
         }.foregroundColor(color).padding(.horizontal, 8).padding(.vertical, 5).background(
             color.opacity(0.10), in: RoundedRectangle(cornerRadius: 7))
     }
@@ -132,9 +132,9 @@ struct SpeedChart: View {
                 }
             }
             HStack {
-                Text("60 秒前")
+                Text(lang("60 秒前", "60s ago"))
                 Spacer()
-                Text("现在")
+                Text(lang("现在", "Now"))
             }.font(face(10)).foregroundColor(.soft)
         }
     }
@@ -147,7 +147,7 @@ struct TrafficStrip: View {
         return HStack(spacing: 6) {
             Image(systemName: down ? "arrow.down" : "arrow.up").font(face(18, .bold)).foregroundColor(
                 down ? .ocean : .sea)
-            Text(down ? "下载" : "上传").font(face(14, .semibold))
+            Text(down ? lang("下载", "Download") : lang("上传", "Upload")).font(face(14, .semibold))
             Spacer()
             Text(str).font(face(17, .bold).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.72)
         }
@@ -156,7 +156,7 @@ struct TrafficStrip: View {
         let latency = (local ? s.cn : s.away).ms
         return HStack(spacing: 6) {
             Image(systemName: "stopwatch").foregroundColor(.soft)
-            Text(local ? "国内" : "海外").font(face(13, .medium))
+            Text(local ? lang("国内", "China") : lang("海外", "Global")).font(face(13, .medium))
             Spacer()
             Text(latency.map { String($0) + " ms" } ?? "—").font(face(14, .semibold).monospacedDigit())
         }
@@ -166,7 +166,7 @@ struct TrafficStrip: View {
             VStack(spacing: 13) {
                 speed(true)
                 speed(false)
-            }.frame(width: 174)
+            }.frame(width: 205)
             Divider()
             SpeedChart(data: s.samples)
             Divider()
@@ -175,10 +175,16 @@ struct TrafficStrip: View {
                 Divider()
                 slow(false)
             }.frame(width: 132)
-                .help("最近检测时，同组成功请求中较快的一次 HTTPS 响应耗时，包括建立连接。")
+                .help(
+                    lang(
+                        "最近检测时，同组成功请求中较快的一次 HTTPS 响应耗时，包括建立连接。",
+                        "Fastest successful HTTPS response in each group, including connection setup."))
         }.padding(.vertical, 12).padding(.horizontal, 17).frame(height: 98)
             .overlay(RoundedRectangle(cornerRadius: 13).stroke(Color.line, lineWidth: 1.2))
-            .help(s.connected ? "Clash 所有连接的实时合计速度" : "当前网络接口的合计速度")
+            .help(
+                s.connected
+                    ? lang("Clash 所有连接的实时合计速度", "Total throughput across all Clash connections")
+                    : lang("当前网络接口的合计速度", "Total throughput on the current interface"))
     }
 }
 let appLocations = [
@@ -203,9 +209,11 @@ struct Identity: View {
             if let icon = localIcon(name, path) {
                 Image(nsImage: icon).resizable().interpolation(.high).scaledToFit()
             } else if name == "小红书" {
-                Text("小红书").font(.system(size: size * 0.26, weight: .heavy)).foregroundColor(.white)
-                    .frame(width: size, height: size).background(
-                        Color(0xfe2348), in: RoundedRectangle(cornerRadius: size * 0.23))
+                Text(lang("小红书", "RED")).font(.system(size: size * 0.26, weight: .heavy)).foregroundColor(
+                    .white
+                )
+                .frame(width: size, height: size).background(
+                    Color(0xfe2348), in: RoundedRectangle(cornerRadius: size * 0.23))
             } else if name == "抖音" {
                 Image(systemName: "music.note").font(face(size * 0.57, .bold)).foregroundColor(.white)
                     .shadow(color: .pink, radius: 0, x: 1.6, y: 1).shadow(

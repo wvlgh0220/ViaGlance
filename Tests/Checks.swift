@@ -173,6 +173,32 @@ func row(
         check(
             Target.supported.allSatisfy { !$0.host.contains("/") && !validIP($0.host) },
             "curated test destinations")
+        check(AppLanguage.system.isEnglish(preferred: ["en-US"]), "English system")
+        check(!AppLanguage.system.isEnglish(preferred: ["zh-Hans-CN"]), "Chinese system")
+        check(AppLanguage.system.isEnglish(preferred: ["fr-FR"]), "fallback for unsupported languages")
+        check(AppLanguage.saved(in: box) == .system, "initial language")
+        let savedPins = tmp.watch.saved
+        let savedIDs = tmp.selected
+        tmp.language = .en
+        check(tr("抖音") == "Douyin" && tr("小红书") == "RedNote", "localized service names")
+        check(tr("地址匹配") == "IP match" && tr("未捕捉到") == "Not seen", "localized results")
+        check(
+            dyVisit.matches("direct") && Favorite.fromHost("www.xiaohongshu.com")!.matches("rednote"),
+            "bilingual search")
+        check(relayTitle("209 · Tokyo2") == "Tokyo 2", "localized relay")
+        check(placeTitle("中国 · 湖南 · 长沙") == "China · Hunan · Changsha", "city names")
+        check(tr("custom.example") == "custom.example", "keep external names")
+        check(
+            Target.supported.allSatisfy { tr($0.title).unicodeScalars.allSatisfy { $0.isASCII } },
+            "English catalog")
+        check(Meter(start: false, defaults: box).language == .en, "English persists")
+        check(row("api.ipify.org", route, 5, "probe", "ViaGlance").isProbe, "skip renamed app probes")
+        tmp.language = .zh
+        check(tr("抖音") == "抖音" && tr("地址匹配") == "地址匹配", "switch back")
+        check(tmp.watch.saved == savedPins && tmp.selected == savedIDs, "pins and test selection survive")
+        check(Meter(start: false, defaults: box).language == .zh, "Chinese persists")
+        tmp.language = .system
+        check(AppLanguage.saved(in: box) == .system, "reset to system")
         print("PASS", passed)
     }
 }

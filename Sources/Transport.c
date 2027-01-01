@@ -75,7 +75,7 @@ char *outlet_probe(int port, const char *url, ConfirmRoute callback,
   curl_easy_setopt(c, CURLOPT_NOPROXY, "");
   curl_easy_setopt(c, CURLOPT_CONNECTTIMEOUT_MS, 6500L);
   curl_easy_setopt(c, CURLOPT_TIMEOUT_MS, 9500L);
-  curl_easy_setopt(c, CURLOPT_USERAGENT, "OutletCheck/1.0");
+  curl_easy_setopt(c, CURLOPT_USERAGENT, "ViaGlance/1.4");
   curl_easy_setopt(c, CURLOPT_PREREQDATA, &r);
   if (curl_easy_setopt(c, CURLOPT_PREREQFUNCTION, check) != CURLE_OK) {
     curl_easy_cleanup(c);

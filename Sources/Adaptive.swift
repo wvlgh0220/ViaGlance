@@ -35,7 +35,7 @@ struct CardSet: View {
                             width: 23)
                         VStack(alignment: .leading, spacing: 1) {
                             HStack(spacing: 5) {
-                                Text(c.title).font(face(13, .semibold))
+                                Text(c.title).font(face(13, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
                                 if !c.status.isEmpty {
                                     Text(c.status).foregroundColor(c.tint).font(face(10, .bold))
                                 }
@@ -58,7 +58,7 @@ struct CardSet: View {
                     VStack(alignment: .leading, spacing: 5) {
                         HStack(spacing: 5) {
                             Image(systemName: c.symbol).foregroundColor(c.color)
-                            Text(c.title).font(face(13, .semibold))
+                            Text(c.title).font(face(13, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
                             if !c.status.isEmpty {
                                 Spacer(minLength: 0)
                                 Text(c.status).font(face(10, .semibold)).foregroundColor(c.tint)
@@ -95,7 +95,7 @@ struct AdaptiveTraffic: View {
         let last = s.samples.last
         return HStack(spacing: 4) {
             Image(systemName: down ? "arrow.down" : "arrow.up").foregroundColor(down ? .ocean : .sea)
-            Text(down ? "下载" : "上传")
+            Text(down ? lang("下载", "Download") : lang("上传", "Upload"))
             Text(last.map { volume(down ? $0.down : $0.up, true) } ?? "—").font(
                 face(13, .bold).monospacedDigit())
         }.lineLimit(1).minimumScaleFactor(0.72).font(face(12, .semibold))
@@ -103,7 +103,7 @@ struct AdaptiveTraffic: View {
     func latency(_ local: Bool) -> some View {
         HStack(spacing: 5) {
             Image(systemName: "stopwatch")
-            Text(local ? "国内" : "海外")
+            Text(local ? lang("国内", "China") : lang("海外", "Global"))
             Text((local ? s.cn : s.away).ms.map { String($0) + " ms" } ?? "—").monospacedDigit()
         }.foregroundColor(.soft).font(face(12, .medium)).lineLimit(1)
     }
@@ -128,14 +128,14 @@ struct AdaptiveTraffic: View {
                 VStack(alignment: .leading, spacing: 12) {
                     value(true)
                     value(false)
-                }.frame(width: 136, alignment: .leading)
+                }.frame(width: 154, alignment: .leading)
                 Divider()
                 SpeedChart(data: s.samples)
                 Divider()
                 VStack(alignment: .leading, spacing: 12) {
                     latency(true)
                     latency(false)
-                }.frame(width: 108, alignment: .leading)
+                }.frame(width: 121, alignment: .leading)
             }.padding(10).frame(height: 80).overlay(RoundedRectangle(cornerRadius: 11).stroke(Color.line))
         } else {
             strip
