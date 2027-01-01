@@ -1,0 +1,28 @@
+ViaGlance 1.5 for Windows
+https://github.com/wvlgh0220/ViaGlance
+
+GET STARTED
+
+Extract the ZIP and open ViaGlance.exe. This portable WPF app targets Windows 10 and 11 with Microsoft .NET Framework 4.8 or later. No administrator privileges are required. The executable is unsigned. Follow your device's security policy. You can build the app from the published source.
+
+Choose Settings > Language for English, Simplified Chinese or System. Use Ctrl+R to refresh and Ctrl+Shift+H to mask addresses. The initial masking style leaves the first and last IPv4 sections visible. Select full masking in Settings before sharing screenshots. Check the visible domain and app names as well.
+
+BASIC MODE
+
+You can see the adapter's traffic and manually refresh public IPs without a proxy. Results come from two pairs of public HTTPS check services. Times include connection setup. An idle chart does not mean your link is slow. China and Global refer to check providers. They do not guarantee a particular route or location.
+
+PER-SITE ROUTES
+
+If you already use a compatible Clash Verge Rev or Mihomo client, go to Settings > Local Clash controller. Enter its existing loopback HTTP controller port and the session key, if required. This is a different port from the mixed or HTTP proxy port. The controller must be accessible at 127.0.0.1. No other controller address is accepted. Keep the controller private. The session key stays in memory and must be re-entered after restart. ViaGlance does not change your proxy configuration.
+
+ViaGlance reads /configs, /proxies and /connections. If these are unavailable, checks pause until you reconnect or explicitly select basic mode. The special fixed 209 profile option is off by default. Only turn it on if your client uses that specific profile. It limits this app's probes only.
+
+Open or refresh a site and look for it in Live. Select its name for details. A star pins it to the top. Settings lets you add a custom domain for observation and reorder your pins. Route Check tests one built-in service or a selected group using encrypted connections. The test does not sign in, send browser cookies or load a page. A desktop app, a login, or other domains may use different routes.
+
+The route is observed for a specific connection. A per-site IP is an estimate based on two agreeing checks on a matching path. It is not a reading from the destination's logs. Missing, short-lived or encrypted connections may be absent. Unverified results are left blank. Saving an expected IP checks the full address. A mismatch or missing confirmation skips global service tests. ViaGlance cannot block traffic from other applications.
+
+PRIVACY
+
+Public checks contact myip.ipip.net, ip.3322.net, api.ipify.org and www.cloudflare.com. An optional extra city lookup uses ipwho.is. Each service sees the source address of its connection. Locations are approximate. The app does not send browsing records to check services.
+
+Connection history stays in memory and clears on exit. Preferences, pinned names, the configured local port and the digest of your expected address are stored in %LOCALAPPDATA%\ViaGlance\settings.json. The controller key is never written to that file. Close the window to stop monitoring.

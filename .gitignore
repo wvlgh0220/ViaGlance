@@ -12,3 +12,5 @@ xcuserdata/
 *.mobileprovision
 *.p12
 *.pem
+windows/out/
+windows/reports/
