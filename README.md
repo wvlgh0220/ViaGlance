@@ -2,61 +2,86 @@
 
 # ViaGlance
 
-**See which websites and Mac apps connect directly and which use a proxy.**
+**See how each app and website connects to the internet.**
 
-[**Download for macOS ↓**](https://github.com/wvlgh0220/ViaGlance/releases/download/v1.4.0/ViaGlance-1.4-macOS-universal.zip) · [Release notes & checksum](https://github.com/wvlgh0220/ViaGlance/releases/latest) · [Quick start](docs/QuickStart.txt)
+[**Download for Windows**](https://github.com/wvlgh0220/ViaGlance/releases/download/v1.5.0/ViaGlance-1.5-Windows.zip) · [**Download for Mac**](https://github.com/wvlgh0220/ViaGlance/releases/download/v1.5.0/ViaGlance-1.4-macOS-universal.zip) · [Release notes and checksums](https://github.com/wvlgh0220/ViaGlance/releases/latest)
 
-macOS 13+ · Apple silicon and Intel · English and Simplified Chinese
+English and Simplified Chinese · Live traffic · Individual route checks
 
 </div>
 
-![ViaGlance Live view with pinned sites, per-app routes, masked example addresses and a throughput chart](docs/images/live.png)
-
-*Screenshots use simulated connections. The download is ad hoc signed and has not been notarized by Apple. macOS or your organization may block it. You can also [build from source](#build-from-source).*
-
-## One browser, two routes
-
-An IP lookup page tells you which address that page saw. A different tab in the same browser may take a different route. ViaGlance uses local Clash Verge Rev records to show the route for each connection it observes.
-
-- **Inspect a site.** Open **Live**, reload the site and search for its name, domain or app. Expand the row to see related hosts, the observed route, traffic and time. Click the star to keep the service at the top.
-- **Check before you sign in.** In **Route Check**, click **Check** beside a service, or use **Select Pins** and **Check Selected**. Each row keeps its own result and time.
-- **Compare public addresses.** In **Settings → Verify IP**, save the global IP you expect. Choose **Refresh All** after changing networks. A match requires both global check services to report the full expected address.
-
-![Route Check with individual and batch checks, illustrated with simulated data](docs/images/check.png)
+![ViaGlance for Windows with simulated activity, pinned sites and masked addresses](docs/images/windows-live.png)
 
 ## Get started
 
-1. Download the universal ZIP, extract it and open **ViaGlance.app**. Close the window to quit.
-2. The app follows your Mac’s preferred language on first launch. Choose **Settings → Language** to switch immediately. Your choice stays on this Mac.
-3. With compatible **Clash Verge Rev** running, visit a site and look for its activity in **Live**. In **Basic mode**, use **Refresh All** for public IPs and response times. You can also watch total interface throughput.
+| Platform | Requirements | First run |
+| --- | --- | --- |
+| [Windows 1.5](windows/QuickStart.txt) | Windows 10 or 11 with Microsoft .NET Framework 4.8 or later | Extract the ZIP and open **ViaGlance.exe**. No installer or administrator rights required. |
+| [macOS 1.4](docs/QuickStart.txt) | macOS 13 or later on Apple silicon or Intel | Extract the ZIP and open **ViaGlance.app**. |
 
-| What you see | How to read it |
+Choose **Settings → Language** to switch languages. ViaGlance follows your system preference by default.
+
+The Windows executable is unsigned. The Mac app is ad hoc signed and has not been notarized by Apple. Follow your device policy if a download is blocked. Both versions can also be [built from source](#build-from-source).
+
+## One browser, two routes
+
+An IP lookup page shows the address that page saw. Another tab may take a different route. ViaGlance brings public IP checks and your local connection records together in one window.
+
+1. **Inspect a site.** Open **Live**, reload the site and search for a domain, service or app. Select the site name to see related hosts, its observed route and traffic. Star a service to pin it.
+2. **Check before you sign in.** In **Route Check**, check a single built-in service or select several. Each row keeps its own result and time. Checks establish an encrypted connection to a representative domain without browser cookies or a sign-in.
+3. **Compare public addresses.** Save your expected global address in **Settings**, then refresh. Both global check providers must agree with the complete address for a match.
+
+| Mode | What you can see |
 | --- | --- |
-| Relay | The selected hop. Its city can differ from the public exit location. Existing connections can keep using an earlier hop. |
-| Route | The path reported for an observed connection. Per-site views and preflight checks need access to a compatible local Clash Verge Rev service. |
-| Estimated exit IP | An inference from matching public checks on that route. A site’s own server logs are unavailable to ViaGlance. Missing or conflicting evidence leaves the estimate unverified. |
-| Route Check | An encrypted connection to a representative service domain, without browser cookies or a sign-in. An app, login, upload or another subdomain may use a different path. |
-| Chart and timing | Total throughput over 60 seconds and the fastest valid HTTPS response in each check group, including connection setup. |
+| Basic | Interface throughput, manual public IP checks and HTTPS response times. No proxy required. |
+| Connected | Recent sites, source applications, observed routes, per-site IP estimates, service checks and automatic public IP checks. |
 
-ViaGlance is a read-only companion. It does not configure a proxy, change subscriptions, switch nodes or block traffic. Short-lived connections, cached responses and traffic outside Clash may be missing.
+**Windows setup** — In Settings, use your compatible client's existing HTTP controller port on 127.0.0.1 and the session key if required. The proxy and controller ports serve different purposes. The controller key stays in memory for this session. [Windows guide](windows/QuickStart.txt)
 
-## Privacy
-
-- Recent connections stay in memory for three minutes by default. Quitting clears them. Preferences, pins and a digest of the expected IP stay on this Mac.
-- The eye button or **⌘⇧H** masks the middle two IPv4 sections by default. **Settings → Privacy** offers full masking. Review visible apps and domains before sharing a screenshot.
-- Public checks contact myip.ipip.net, ip.3322.net, api.ipify.org and www.cloudflare.com. You can disable the extra ipwho.is city lookup. IP locations are approximate.
-- Each contacted service sees the source address of its own connection. ViaGlance does not send your activity list, expected IP or subscription to check services. Wi-Fi name access is optional.
+**Mac setup** — ViaGlance automatically uses a compatible local Clash Verge Rev service through the current user's Unix socket. [Mac guide](docs/QuickStart.txt)
 
 <details>
-<summary>View language and privacy controls</summary>
+<summary>See Route Check on Windows and the Mac interface</summary>
 
-![Language menu, masking options and network privacy controls](docs/images/privacy.png)
+![Windows Route Check with example services](docs/images/windows-checks.png)
+![Mac Live view with example addresses](docs/images/live.png)
+![Mac Route Check](docs/images/check.png)
+![Mac settings](docs/images/privacy.png)
 
 </details>
 
+All screenshots show simulated data.
+
+## Understanding the results
+
+- The **relay** is an intermediate hop. Its city can differ from the public exit location. Older connections can still use an earlier hop.
+- **Routes** come from observed local connections. The **estimated IP** comes from matching checks on the same path. ViaGlance cannot read the site's server logs or identify a specific browser tab.
+- A login, upload, desktop app or another subdomain can take a different path. Cached responses, short-lived connections and traffic outside Clash may be absent.
+- The chart shows total throughput over the last minute. Response times include connection setup and the fastest successful HTTPS response in each group.
+
+ViaGlance is read-only. It does not provide a proxy, change subscriptions, switch nodes or block other applications.
+
+## Privacy
+
+Recent connections stay in memory for three minutes by default. Quitting clears them. Preferences, pins and a digest of the expected IP stay on your computer. Masking hides the middle IPv4 sections by default. Choose full masking before sharing screenshots and review visible app and domain names.
+
+Public IP checks contact myip.ipip.net, ip.3322.net, api.ipify.org and www.cloudflare.com. You can disable the additional ipwho.is city lookup. Each contacted service sees the source address of its own connection. Locations are approximate. ViaGlance does not send your browsing list or subscription to check providers.
+
 ## Build from source
 
-Run these commands at the repository root on a Mac with Xcode installed.
+### Windows
+
+Use PowerShell with Visual Studio Build Tools, the .NET desktop build tools and the .NET Framework 4.8 targeting pack installed.
+
+```powershell
+./windows/build.ps1 -Test
+```
+
+The script builds a portable WPF app, runs offline checks with a loopback test controller, and renders the interface at two window sizes. Find the app in `windows/out` and the screenshots in `windows/reports`. Hosted Windows tests use simulated data. Live Windows Clash integration still needs testing on a configured PC.
+
+### macOS
+
+With Xcode installed, run the following at the repository root.
 
 ```sh
 ./test.sh
@@ -64,10 +89,10 @@ Run these commands at the repository root on a Mac with Xcode installed.
 open build/ViaGlance.app
 ```
 
-The build uses SwiftUI, AppKit and the system libcurl. The test suite runs offline with simulated data. The universal binary has been tested on Apple silicon. Intel hardware testing is still pending.
+The Mac app uses SwiftUI, AppKit and the system libcurl. The universal build has been tested on Apple silicon. Intel hardware testing is pending.
 
 ## Feedback
 
-[Open an issue](https://github.com/wvlgh0220/ViaGlance/issues/new/choose) with your macOS version, the app version and steps to reproduce the problem. Keep IPs, account information, subscriptions and raw connection logs private.
+[Open an issue](https://github.com/wvlgh0220/ViaGlance/issues/new/choose) with your operating system, app version and steps to reproduce the problem. Please keep IPs, account information, controller keys, subscription links and raw connection logs private.
 
 If ViaGlance helps you understand your network, a **Star** helps others find it. To hear about new versions, choose **Watch → Custom → Releases**.

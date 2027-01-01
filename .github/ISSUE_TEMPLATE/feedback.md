@@ -4,7 +4,7 @@ about: Report a problem or suggest an improvement to ViaGlance
 title: ""
 ---
 
-Please remove real IPs, Wi-Fi names, account details, device identifiers, subscription URLs and raw connection logs. Review screenshots for visible domains and apps.
+Please remove real IPs, Wi-Fi names, controller keys, account details, device identifiers, subscription URLs and raw connection logs. Review screenshots for visible domains and apps.
 
 ### What were you trying to do?
 
@@ -14,6 +14,6 @@ Please remove real IPs, Wi-Fi names, account details, device identifiers, subscr
 
 ### Environment
 
-- macOS version and chip
+- Windows or macOS version and chip
 - ViaGlance version and interface language
 - Basic mode or Clash Verge Rev version
