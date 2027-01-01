@@ -61,7 +61,7 @@ namespace ViaGlance {
             string actual=activity?.Host??host;
             var name=Stack(T(label,14,Ink,true),Preferences.IP(actual)==""?T(actual,12,Muted):null);
             name.VerticalAlignment=VerticalAlignment.Center;
-            var test=site!=null && (check || pin)?Btn(result==null?L("Check","检测"):L("Retest","复测"),()=>{
+            var test=site!=null && (check || pin)?Btn(!results.ContainsKey(host)?L("Check","检测"):L("Retest","复测"),()=>{
                 if(!check) Go(1);
                 Run(new[]{site});
             }):null;
@@ -155,7 +155,7 @@ namespace ViaGlance {
                     "Ctrl+Shift+H 默认遮挡 IPv4 中间两段。应用名和域名仍然可见。"));
             var port=new TextBox{Text=prefs.Controller==0?"":prefs.Controller.ToString(),MaxLength=5};
             var key=new PasswordBox{MaxLength=256,Padding=new Thickness(8,5,8,5)};
-            var error=T("",12,Red);
+            var error=T("",12,Red);error.Visibility=Visibility.Collapsed;
             var connection=Section(L("Local Clash controller","本机 Clash 控制器"),
                 Hint("Optional. Use the HTTP controller port from your own client, not the mixed proxy port. The host is fixed to 127.0.0.1.",
                      "可选。填写客户端的外部控制器 HTTP 端口，与混合代理端口不同。仅连接本机 127.0.0.1。"),
@@ -165,7 +165,7 @@ namespace ViaGlance {
                      "密钥仅在本次运行时保留。如果控制器需要密钥，重启后请重新输入。"),
                 Row(Btn(L("Connect","连接"),()=>{
                     int n;
-                    if(!Int32.TryParse(port.Text,out n) || n<1 || n>65535) {error.Text=L("Enter a valid port.","请输入有效端口。");return;}
+                    if(!Int32.TryParse(port.Text,out n) || n<1 || n>65535) {error.Visibility=Visibility.Visible;error.Text=L("Enter a valid port.","请输入有效端口。");return;}
                     ChangeController(n,key.Password);
                 },true),Btn(L("Use basic mode","使用基础模式"),()=>ChangeController(0,""),false,true)),error,
                 Toggle(L("Only check with the fixed 209 profile","仅在固定 209 配置生效时检测"),prefs.RequireProfile,b=>{

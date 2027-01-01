@@ -202,7 +202,7 @@ namespace ViaGlance {
                     Send(s,"CONNECT "+host+":443 HTTP/1.1\r\nHost: "+host+":443\r\n\r\n");
                     Headers(s);
                     using (var tls=new SslStream(s,false)) {
-                        if (!tls.AuthenticateAsClientAsync(host).Wait(7500)) throw new TimeoutException();
+                        if (!tls.AuthenticateAsClientAsync(host,null,System.Security.Authentication.SslProtocols.None,false).Wait(7500)) throw new TimeoutException();
                         result.Route=Find(host,local);
                         if (path==null || !cfg.Accept(result.Route,china)) return "";
                         Send(tls,"GET "+path+" HTTP/1.1\r\nHost: "+host+"\r\nConnection: close\r\nUser-Agent: ViaGlance/1.5\r\nAccept-Encoding: identity\r\n\r\n");

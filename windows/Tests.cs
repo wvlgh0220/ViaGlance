@@ -29,6 +29,9 @@ namespace ViaGlance {
             Assert(v.ActualWidth>=400 && v.ActualHeight>=300,file+" window dimensions");
             var pixels=new RenderTargetBitmap((int)v.ActualWidth,(int)v.ActualHeight,96,96,PixelFormats.Pbgra32);
             pixels.Render(v);
+            var px=new byte[4];
+            pixels.CopyPixels(new Int32Rect(pixels.PixelWidth-1,pixels.PixelHeight-1,1,1),px,4,0);
+            Assert(px[3]==255,file+" fully rendered");
             var png=new PngBitmapEncoder();
             png.Frames.Add(BitmapFrame.Create(pixels));
             using(var f=File.Create("reports/"+file+".png"))png.Save(f);
@@ -65,6 +68,15 @@ namespace ViaGlance {
                 Assert(fixture.Wait(5000) && state.Config.Connected && state.Config.Port==7890,"Local read-only controller");
                 Assert(state.Rows.Count==1 && state.Rows[0].App=="Chrome" && state.Rows[0].Source=="50100" && state.Down==144,"Connection and counter parsing");
             } finally {listener.Stop();}
+        }
+        // Explicit smoke test for the Windows runner. Never save addresses in reports.
+        public static int PublicCheck() {
+            Directory.CreateDirectory("reports");
+            var api=new Network(0,"");
+            var data=api.Measure(api.Poll().Config,true,false);
+            int successful=data==null ? 0 : new[]{data.China.A,data.China.B,data.Global.A,data.Global.B}.Count(x=>x.IP!="");
+            File.WriteAllText(@"reports\public.txt","Valid public IP responses: "+successful+"/4. No addresses recorded.");
+            return successful>0 ? 0:1;
         }
         public static int Run() {
             Directory.CreateDirectory("reports");
@@ -135,10 +147,18 @@ namespace ViaGlance {
                 Assert(!File.ReadAllText(file).Contains(ip),"No raw reference address");
             } finally {File.Delete(file);}
             ControllerFixture();
+            var proxies=new Dictionary<string,object> {
+                {Setup.Group,new Dictionary<string,object> {{"now","Best"}}},
+                {"Best", new Dictionary<string,object> {{"type","URLTest"},{"now",f.Node}}}
+            };
+            var settings=Network.FromConfig(new Dictionary<string,object>{{"mixed-port",7890},{"mode","rule"}},
+                new Dictionary<string,object>{{"proxies",proxies}},"test");
+            Assert(settings.Fixed && settings.Relay==f.Node && settings.Policy=="urltest","Resolve nested fixed relay");
+            Assert(!new Network(0,"").Poll().Config.Connected,"Basic mode");
             Application.Current.ShutdownMode=ShutdownMode.OnExplicitShutdown;
             var window=new Dashboard(true){Width=1030,Height=780,ShowInTaskbar=false};
             window.prefs=p;window.sample.Config=cfg;window.exits=exits;
-            window.history.Add(rows,now,3);
+            window.history.Add(rows.Where(x=>x.Id!="c"),now,3);
             window.DemoData();
             window.results[site.Host]=Check.Result(site,r,cfg,exits,p.Expected);
             var douyin=Service.Find("www.douyin.com");

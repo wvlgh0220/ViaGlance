@@ -23,16 +23,19 @@ namespace ViaGlance {
     internal static class Program {
         [STAThread]
         static int Main(string[] args) {
+            var online=args.Length==1 && args[0]=="--public-check";
             var test=args.Length==1 && args[0]=="--self-test";
             try {
                 ServicePointManager.DefaultConnectionLimit=16;
+                ServicePointManager.SecurityProtocol=SecurityProtocolType.SystemDefault;
+                if(online)return Tests.PublicCheck();
                 var app=new Application();
                 using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Theme.xaml"))
                     app.Resources=(ResourceDictionary)XamlReader.Load(stream);
                 if (test) return Tests.Run();
                 return app.Run(new Dashboard(false));
             } catch(Exception ex) {
-                if(test) {
+                if(test || online) {
                     Directory.CreateDirectory("reports");
                     File.AppendAllText(@"reports\results.txt",ex.ToString());
                 } else MessageBox.Show("ViaGlance could not start. Please check your local settings and .NET Framework 4.8 installation.\n请检查本地设置及 .NET Framework 4.8 环境。","ViaGlance");
@@ -109,18 +112,19 @@ namespace ViaGlance {
             try {
                 Sample s=await Task.Run(()=>network.Poll());
                 if(network!=client || closed)return;
-                if(!hasSample || s.Config.Key!=sample.Config.Key) InvalidateData();
+                bool switched=!hasSample || s.Config.Key!=sample.Config.Key;
+                if(switched) InvalidateData();
                 hasSample=true;sample=s;
                 var now=DateTime.UtcNow;
                 if(previousTime!=DateTime.MinValue) {
                     double duration=(now-previousTime).TotalSeconds;
                     if(duration>0 && duration<=6) rates.Add(new[]{Math.Max(0,s.Down-lastDown)/duration,Math.Max(0,s.Up-lastUp)/duration,(double)now.Ticks});
-                    if(duration>6) InvalidateData();
+                    if(duration>6){InvalidateData();switched=true;}
                 }
                 rates.RemoveAll(x=>x[2]<now.AddSeconds(-60).Ticks);
                 lastDown=s.Down;lastUp=s.Up;previousTime=now;
                 history.Add(s.Rows,now,prefs.Minutes);
-                Update();
+                Update(page==0 || switched);
                 if(!busy && !Paused && sample.Config.Connected && (lastAttempt==DateTime.MinValue ||
                     prefs.Seconds>0 && (now-lastAttempt).TotalSeconds>=prefs.Seconds)) Run(null);
             } catch {
@@ -161,10 +165,10 @@ namespace ViaGlance {
         }
         void HideIPs(){prefs.Hide=!prefs.Hide;query="";openKey="";Save();Build();}
         internal void Go(int index) {page=index;query="";filter=0;Build();}
-        void Update() {
+        void Update(bool refreshRows=true) {
             if(page!=2) {
                 Cards(); Speed();
-                if(!Mouse.LeftButton.Equals(MouseButtonState.Pressed)) RenderList();
+                if(refreshRows && Mouse.LeftButton!=MouseButtonState.Pressed) RenderList();
             }
             Status();
         }

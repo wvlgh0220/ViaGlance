@@ -18,6 +18,14 @@ jobs:
       - name: Build, run offline checks and render the Windows UI
         shell: pwsh
         run: ./windows/build.ps1 -Test
+      - name: Check public providers without retaining IPs
+        shell: pwsh
+        working-directory: windows
+        run: |
+          $p = Start-Process -FilePath "$PWD\out\ViaGlance.exe" -ArgumentList '--public-check' -WorkingDirectory "$PWD" -PassThru
+          if (-not $p.WaitForExit(45000)) { $p.Kill(); throw 'Public check timed out' }
+          Get-Content reports\public.txt
+          if ($p.ExitCode) {throw 'No public IP service responded'}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ViaGlance-Windows

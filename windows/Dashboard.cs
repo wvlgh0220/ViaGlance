@@ -97,7 +97,7 @@ namespace ViaGlance {
                     }
                     var lookup=Cols(new double[]{0,-1},T(L("Search ","搜索 "),12,Muted),search);
                     list.Children.Add(Gap(Narrow?Cols(new double[]{0,-1},filters,lookup):
-                        Cols(new double[]{-1,0,285},T(L("Recent activity","最近访问"),19,Ink,true),filters,lookup),7));
+                        Cols(new double[]{-1,0,246},T(L("Recent activity","最近访问"),19,Ink,true),filters,lookup),7));
                 } else {
                     selected=Btn("",()=>Run(Service.All.Where(s=>chosen.Contains(s.Host)).ToArray()),true);
                     var pick=Btn(L("Select pins","选择已关注"),()=>{chosen.Clear();foreach(var s in Service.All.Where(s=>prefs.Pins.Contains(s.Host)))chosen.Add(s.Host);RenderList();});
@@ -115,7 +115,7 @@ namespace ViaGlance {
                     scroll.Content=entries; root.Children.Add(scroll);
                 }
             }
-            Content=root;Update();
+            Content=new Border { Background=Background, Child=root };Update();
         }
 
         UIElement Card(string title,string main,string caption,string bg,string accent) {
@@ -152,14 +152,14 @@ namespace ViaGlance {
         void Speed() {
             if(page!=0)return;
             var latest=rates.LastOrDefault()??new double[]{0,0};
-            var meter=Stack(T("↓  "+Volume(latest[0])+"/s",15,Blue,true),T("↑  "+Volume(latest[1])+"/s",15,Green,true));
+            var meter=Stack(T((Narrow?"↓  ":L("↓ Down   ","↓ 下载   "))+Volume(latest[0])+"/s",14,Blue,true),T((Narrow?"↑  ":L("↑ Up       ","↑ 上传   "))+Volume(latest[1])+"/s",14,Green,true));
             meter.VerticalAlignment=VerticalAlignment.Center;
             var latency=Stack(T(L("China  ","国内  ")+exits.China.Delay,12,Muted),T(L("Global  ","海外  ")+exits.Global.Delay,12,Muted));
             latency.VerticalAlignment=VerticalAlignment.Center;
             chart=new Canvas {Height=54,ClipToBounds=true,Background=B("#FBFDFF")};
             chart.SizeChanged+=(s,e)=>{if(ReferenceEquals(s,chart))Plot();};
             chart.ToolTip=L("Last 60 seconds · Download / Upload · HTTPS response time","最近 60 秒 · 下载和上传 · HTTPS 响应耗时");
-            var graph=Cols(new double[]{Narrow?120:155,-1,Narrow?108:141},meter,chart,latency);
+            var graph=Cols(new double[]{Narrow?120:177,-1,Narrow?108:141},meter,chart,latency);
             latency.Margin=new Thickness(12,0,0,0);
             speed.Child=Panel(graph,"#FFFFFF",10);
         }
@@ -189,6 +189,7 @@ namespace ViaGlance {
                 wrong ? L("Global IP does not match your reference.","海外出口和对照地址不符。"):
                 busy ? L("Checking public IPs and routes…","正在核对公网出口和线路…"):
                 page==2 ? L("Preferences stay on this PC. The controller key is kept in memory only.","偏好设置保存在本机，控制器密钥仅在本次运行期间保留。"):
+                exits.Time!=default(DateTime) && (!exits.China.Confirmed || !exits.Global.Confirmed) ? L("Some checks are inconclusive. Refresh to retry.","部分检测未能确认。请点击刷新重试。"):
                 !sample.Config.Connected ? L("Basic mode · Refresh checks system IPs. For per-site routes, connect a local controller in Settings.","基础模式 · 刷新可查询系统公网出口，逐站分流需在设置中连接本机控制器。"):
                 L("Routes are observed. Per-site IPs are estimated from matching checks.","线路来自实际连接，网站出口 IP 按同线路的检测结果推断。");
             status.Text=title+(exits.Time==default(DateTime)?"":"  ·  "+exits.Time.ToString("HH:mm:ss"));
